@@ -2,24 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Self-Animator</title>
+  <title>IdentiAnimator</title>
   <style>
     body {
-      background: #f0f0f0;
       font-family: sans-serif;
+      background: #f0f0f0;
       text-align: center;
       padding: 20px;
     }
 
     svg {
       border: 1px solid #ccc;
-      margin-bottom: 20px;
+      background: white;
+      margin-bottom: 10px;
     }
 
     button, select {
       font-size: 16px;
       padding: 8px 12px;
       margin: 5px;
+    }
+
+    .drawing-mode {
+      margin-bottom: 10px;
     }
 
     [data-part] {
@@ -30,31 +35,93 @@
 </head>
 <body>
 
-  <h1>🕺 Self-Animator</h1>
+  <h1>🧠 IdentiAnimator</h1>
 
-  <!-- Stick Figure SVG -->
-  <svg id="figure" width="400" height="400" viewBox="0 0 400 400">
-    <circle cx="200" cy="100" r="20" fill="black" data-part="head"/>
-    <line x1="200" y1="120" x2="200" y2="200" stroke="black" stroke-width="4" data-part="torso"/>
-    <line x1="200" y1="140" x2="160" y2="180" stroke="black" stroke-width="4" data-part="arm-left"/>
-    <line x1="200" y1="140" x2="240" y2="180" stroke="black" stroke-width="4" data-part="arm-right"/>
-    <line x1="200" y1="200" x2="180" y2="260" stroke="black" stroke-width="4" data-part="leg-left"/>
-    <line x1="200" y1="200" x2="220" y2="260" stroke="black" stroke-width="4" data-part="leg-right"/>
-  </svg>
+  <!-- Drawing Mode Toggle -->
+  <div class="drawing-mode">
+    <button onclick="toggleDrawing()">Toggle Drawing Mode</button>
+    <span id="modeStatus">Drawing: OFF</span>
+  </div>
 
-  <!-- Preset Controls -->
+  <!-- SVG Drawing Canvas -->
+  <svg id="canvas" width="400" height="400" viewBox="0 0 400 400"></svg>
+
+  <!-- Limb Tagging -->
+  <select id="limbTag">
+    <option value="arm-left">Arm Left</option>
+    <option value="arm-right">Arm Right</option>
+    <option value="leg-left">Leg Left</option>
+    <option value="leg-right">Leg Right</option>
+    <option value="head">Head</option>
+    <option value="torso">Torso</option>
+  </select>
+  <button onclick="tagLast()">Tag Last Line</button>
+
+  <!-- Animation Presets -->
   <select id="preset">
     <option value="dance">Dance</option>
     <option value="jump">Jump</option>
     <option value="shake">Shake</option>
     <option value="explode">Explode</option>
   </select>
-  <button onclick="animateFigure()">Animate!</button>
+  <button onclick="startAnimation()">Animate!</button>
+
+  <!-- Export -->
+  <button onclick="downloadSVG()">Download SVG</button>
 
   <script>
-    function animateFigure() {
+    const canvas = document.getElementById('canvas');
+    const modeStatus = document.getElementById('modeStatus');
+    let drawing = false;
+    let lastLine = null;
+
+    function toggleDrawing() {
+      drawing = !drawing;
+      modeStatus.textContent = `Drawing: ${drawing ? 'ON' : 'OFF'}`;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!drawing) return;
+      const pt = getMousePosition(e);
+      lastLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      lastLine.setAttribute("x1", pt.x);
+      lastLine.setAttribute("y1", pt.y);
+      lastLine.setAttribute("x2", pt.x);
+      lastLine.setAttribute("y2", pt.y);
+      lastLine.setAttribute("stroke", "black");
+      lastLine.setAttribute("stroke-width", "4");
+      canvas.appendChild(lastLine);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!drawing || !lastLine) return;
+      const pt = getMousePosition(e);
+      lastLine.setAttribute("x2", pt.x);
+      lastLine.setAttribute("y2", pt.y);
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      lastLine = null;
+    });
+
+    function getMousePosition(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: evt.clientX - rect.left,
+        y: evt.clientY - rect.top
+      };
+    }
+
+    function tagLast() {
+      const tag = document.getElementById('limbTag').value;
+      if (canvas.lastChild) {
+        canvas.lastChild.setAttribute('data-part', tag);
+      }
+    }
+
+    function startAnimation() {
       const preset = document.getElementById('preset').value;
-      const parts = document.querySelectorAll('[data-part]');
+      const parts = canvas.querySelectorAll('[data-part]');
 
       parts.forEach(part => {
         const type = part.getAttribute('data-part');
@@ -89,6 +156,18 @@
             break;
         }
       });
+    }
+
+    function downloadSVG() {
+      const svgData = canvas.outerHTML;
+      const blob = new Blob([svgData], {type: "image/svg+xml;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "identianimator.svg";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   </script>
 
