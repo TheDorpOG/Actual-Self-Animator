@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Self-Animator</title>
+  <style>
+    body {
+      background: #f0f0f0;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    svg {
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+    }
+
+    button, select {
+      font-size: 16px;
+      padding: 8px 12px;
+      margin: 5px;
+    }
+
+    [data-part] {
+      transition: transform 0.5s ease-in-out;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🕺 Self-Animator</h1>
+
+  <!-- Stick Figure SVG -->
+  <svg id="figure" width="400" height="400" viewBox="0 0 400 400">
+    <circle cx="200" cy="100" r="20" fill="black" data-part="head"/>
+    <line x1="200" y1="120" x2="200" y2="200" stroke="black" stroke-width="4" data-part="torso"/>
+    <line x1="200" y1="140" x2="160" y2="180" stroke="black" stroke-width="4" data-part="arm-left"/>
+    <line x1="200" y1="140" x2="240" y2="180" stroke="black" stroke-width="4" data-part="arm-right"/>
+    <line x1="200" y1="200" x2="180" y2="260" stroke="black" stroke-width="4" data-part="leg-left"/>
+    <line x1="200" y1="200" x2="220" y2="260" stroke="black" stroke-width="4" data-part="leg-right"/>
+  </svg>
+
+  <!-- Preset Controls -->
+  <select id="preset">
+    <option value="dance">Dance</option>
+    <option value="jump">Jump</option>
+    <option value="shake">Shake</option>
+    <option value="explode">Explode</option>
+  </select>
+  <button onclick="animateFigure()">Animate!</button>
+
+  <script>
+    function animateFigure() {
+      const preset = document.getElementById('preset').value;
+      const parts = document.querySelectorAll('[data-part]');
+
+      parts.forEach(part => {
+        const type = part.getAttribute('data-part');
+        part.style.transform = ''; // Reset
+
+        switch (preset) {
+          case 'dance':
+            if (type.includes('arm')) {
+              part.style.transform = 'rotate(' + (Math.random() * 60 - 30) + 'deg)';
+            } else if (type.includes('leg')) {
+              part.style.transform = 'rotate(' + (Math.random() * 40 - 20) + 'deg)';
+            } else if (type === 'head') {
+              part.style.transform = 'rotate(10deg)';
+            }
+            break;
+
+          case 'jump':
+            if (type === 'torso' || type === 'head') {
+              part.style.transform = 'translateY(-50px)';
+            }
+            break;
+
+          case 'shake':
+            part.style.transform = 'translateX(' + (Math.random() * 10 - 5) + 'px)';
+            break;
+
+          case 'explode':
+            part.style.transform = 'translate(' +
+              (Math.random() * 200 - 100) + 'px,' +
+              (Math.random() * 200 - 100) + 'px) rotate(' +
+              (Math.random() * 360) + 'deg)';
+            break;
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
